@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Profile | Netflix Clone</title>
+  <style>
+    body {
+      background-color: #141414;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 20px;
+    }
+
+    .profile-box {
+      max-width: 400px;
+      margin: 0 auto;
+      background-color: #222;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-box p {
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .logout-btn {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background-color: #e50914;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .logout-btn:hover {
+      background-color: #f40612;
+    }
+
+    .link {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      color: #bbb;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🙍 My Profile</h1>
+<div class="profile-box" id="profileBox">
+  <p>Loading profile...</p>
+</div>
+
+<script>
+  const user = JSON.parse(localStorage.getItem('user'));
+  const profileBox = document.getElementById('profileBox');
+
+  if (!user) {
+    profileBox.innerHTML = `
+      <p>⚠️ You are not logged in.</p>
+      <a href="/register.html" class="link">Register Here</a>
+    `;
+  } else {
+    profileBox.innerHTML = `
+      <p><strong>Username:</strong> ${user.username}</p>
+      <p><strong>Registered On:</strong> ${user.registeredAt}</p>
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    `;
+  }
+
+  function logout() {
+    localStorage.removeItem('user');
+    alert('You have been logged out.');
+    window.location.href = '/index.html';
+  }
+</script>
+
+</body>
+</html>

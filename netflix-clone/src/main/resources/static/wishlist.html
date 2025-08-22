@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your Wishlist - Netflix Clone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #141414;
+      color: #fff;
+      margin: 0;
+      padding: 20px 20px 80px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 25px;
+      padding: 0 10px;
+    }
+
+    .movie-card {
+      background: #222;
+      border-radius: 15px;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.05);
+      background: #333;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .movie-card h3 {
+      margin: 12px 0 6px;
+      font-size: 1.2rem;
+      color: #fff;
+    }
+
+    .movie-card p {
+      font-size: 0.9rem;
+      color: #ccc;
+      margin: 0 0 5px;
+    }
+
+    .remove-btn {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background-color: #444;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .remove-btn:hover {
+      background-color: #e50914;
+    }
+
+    .empty-message {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 1.2rem;
+      color: #aaa;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid #333;
+      z-index: 999;
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+      color: white;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .bottom-nav div { line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<h1>🎯 Your Wishlist</h1>
+<div class="movie-grid" id="wishlistGrid"></div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="/index.html"><div>🏠<br>Home</div></a>
+  <a href="/games.html"><div>🎮<br>Games</div></a>
+  <a href="new-hot.html"><div>🔥<br>New & Hot</div></a>
+  <a href="profile.html"><div>🙍<br>My Profile</div></a>
+  <a href="/wishlist.html"><div>❤️<br>Wishlist</div></a>
+</div>
+
+<script>
+  window.onload = function () {
+    fetch('/wishlist')
+      .then(response => {
+        if (!response.ok) throw new Error("Not logged in");
+        return response.json();
+      })
+      .then(movies => {
+        const grid = document.getElementById('wishlistGrid');
+        if (movies.length === 0) {
+          grid.innerHTML = '<p class="empty-message">Your wishlist is empty.</p>';
+          return;
+        }
+
+        movies.forEach(movie => {
+          const card = document.createElement('div');
+          card.className = 'movie-card';
+          card.innerHTML = `
+            <img src="${movie.imageUrl}" alt="${movie.title}">
+            <h3>${movie.title}</h3>
+            <p><strong>Genre:</strong> ${movie.genre}</p>
+            <p>${movie.description}</p>
+            <button class="remove-btn" onclick="removeFromWishlist(${movie.id})">🗑 Remove</button>
+          `;
+          grid.appendChild(card);
+        });
+      })
+      .catch(error => {
+        document.getElementById('wishlistGrid').innerHTML = `<p class="empty-message">⚠️ ${error.message}</p>`;
+      });
+  };
+
+  function removeFromWishlist(movieId) {
+    fetch(`/wishlist/remove?movieId=${movieId}`, { method: 'POST' })
+      .then(res => {
+        if (res.ok) {
+          alert("❌ Removed from wishlist");
+          location.reload();
+        } else {
+          alert("⚠️ Failed to remove from wishlist.");
+        }
+      });
+  }
+</script>
+
+</body>
+</html>

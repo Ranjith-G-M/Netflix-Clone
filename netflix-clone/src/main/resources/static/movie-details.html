@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Movie Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #141414;
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #1f1f1f;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .movie-title {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .movie-genre {
+      color: #bbb;
+      margin-bottom: 20px;
+    }
+
+    .movie-description {
+      margin-bottom: 30px;
+    }
+
+    .movie-poster {
+      width: 100%;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .back-button {
+      margin-top: 20px;
+      display: inline-block;
+      padding: 10px 20px;
+      background-color: #e50914;
+      color: white;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+
+    .back-button:hover {
+      background-color: #f40612;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1 class="movie-title" id="movieTitle">Loading...</h1>
+  <p class="movie-genre" id="movieGenre"></p>
+  <img id="moviePoster" class="movie-poster" src="" alt="Movie Poster">
+  <p class="movie-description" id="movieDescription"></p>
+  <video id="moviePlayer" controls></video>
+  <a href="/index.html" class="back-button">⬅ Back to Home</a>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const movieId = urlParams.get('id');
+
+  if (!movieId) {
+    alert("No movie ID provided.");
+    window.location.href = "/index.html";
+  }
+
+  fetch(`/api/movies/${movieId}`)
+    .then(res => res.json())
+    .then(movie => {
+      document.getElementById('movieTitle').innerText = movie.title;
+      document.getElementById('movieGenre').innerText = `Genre: ${movie.genre}`;
+      document.getElementById('movieDescription').innerText = movie.description;
+      document.getElementById('moviePoster').src = movie.imageUrl;
+      document.getElementById('moviePlayer').src = movie.videoUrl;
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to load movie.");
+      window.location.href = "/index.html";
+    });
+</script>
+
+</body>
+</html>

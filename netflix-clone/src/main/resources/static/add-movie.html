@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add New Movie</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background-color: #141414;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #e50914;
+    }
+    form {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input, textarea {
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 1rem;
+    }
+    textarea {
+      resize: vertical;
+    }
+    button {
+      background-color: #e50914;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    button:hover {
+      background-color: #f40612;
+    }
+    .back-link {
+      display: block;
+      margin: 20px auto;
+      text-align: center;
+      color: #aaa;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎬 Add a New Movie</h2>
+<form id="movieForm">
+  <input type="text" name="title" placeholder="Movie Title" required>
+  <input type="text" name="genre" placeholder="Genre" required>
+  <textarea name="description" placeholder="Movie Description" rows="10" required></textarea>
+  <input type="url" name="imageUrl" placeholder="Image URL (poster)" required>
+  <input type="text" name="videoUrl" placeholder="Video URL (for playback)" required>
+  <button type="submit">➕ Add Movie</button>
+</form>
+
+<a href="/index.html" class="back-link">⬅ Back to Home</a>
+
+<script>
+  document.getElementById("movieForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const movie = Object.fromEntries(formData.entries());
+
+    fetch("/api/movies", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(movie)
+    }).then(res => {
+      if (res.ok) {
+        alert("✅ Movie added successfully!");
+        this.reset();
+      } else {
+        alert("❌ Failed to add movie.");
+      }
+    }).catch(err => {
+      alert("⚠️ Error occurred.");
+      console.error(err);
+    });
+  });
+</script>
+
+</body>
+</html>

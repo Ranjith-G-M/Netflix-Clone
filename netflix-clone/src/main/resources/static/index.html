@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Netflix Clone</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #141414;
+      color: #fff;
+      margin: 0;
+      padding: 20px 20px 80px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .top-btn {
+      display: block;
+      margin: 10px auto 30px auto;
+      padding: 10px 20px;
+      background-color: #e50914;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      width: max-content;
+      transition: background 0.3s ease;
+    }
+
+    .top-btn:hover { background-color: #f40612; }
+
+    #searchInput {
+      display: block;
+      margin: 0 auto 30px auto;
+      padding: 12px 20px;
+      width: 90%;
+      max-width: 600px;
+      border: none;
+      border-radius: 25px;
+      font-size: 1rem;
+      background-color: #333;
+      color: #fff;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    #searchInput:focus {
+      background-color: #444;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 25px;
+      padding: 0 10px;
+    }
+
+    .movie-card {
+      background: #222;
+      border-radius: 15px;
+      overflow: hidden;
+      padding: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease, background 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.05);
+      background: #333;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .movie-card h3 {
+      margin: 12px 0 6px;
+      font-size: 1.2rem;
+      color: #fff;
+    }
+
+    .movie-card p {
+      font-size: 0.9rem;
+      color: #ccc;
+      margin: 0 0 5px;
+    }
+
+    .wishlist-btn {
+      margin-top: 10px;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      background-color: #e50914;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .wishlist-btn:hover { background-color: #f40612; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #000;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid #333;
+      z-index: 999;
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+      color: white;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .bottom-nav div { line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<h1>Netflix Clone 🎬</h1>
+<a href="/wishlist.html" class="top-btn">❤️ Go to Wishlist</a>
+
+<input type="text" id="searchInput" placeholder="Search movies by title or genre...">
+<div class="movie-grid" id="movieGrid"></div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="/index.html"><div>🏠<br>Home</div></a>
+  <a href="/games.html"><div>🎮<br>Games</div></a>
+  <a href="/new-hot.html"><div>🔥<br>New & Hot</div></a>
+  <a href="/profile.html"><div>🙍<br>My Profile</div></a>
+  <a href="/wishlist.html"><div>❤️<br>Wishlist</div></a>
+</div>
+
+<script>
+  window.onload = function () {
+    fetch('/api/movies')
+      .then(response => response.json())
+      .then(movies => {
+        const grid = document.getElementById('movieGrid');
+        movies.forEach(movie => {
+          const card = document.createElement('div');
+          card.className = 'movie-card';
+
+          card.innerHTML = `
+            <div onclick="goToDetails(${movie.id})">
+              <img src="${movie.imageUrl}" alt="${movie.title}">
+              <h3>${movie.title}</h3>
+              <p><strong>Genre:</strong> ${movie.genre}</p>
+              <p>${movie.description}</p>
+            </div>
+            <button class="wishlist-btn" onclick="event.stopPropagation(); addToWishlist(${movie.id})">❤️ Add to Wishlist</button>
+          `;
+
+          grid.appendChild(card);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', function () {
+          const query = this.value.toLowerCase();
+          document.querySelectorAll('.movie-card').forEach(card => {
+            const title = card.querySelector('h3').innerText.toLowerCase();
+            const genre = card.querySelector('p').innerText.toLowerCase();
+            card.style.display = (title.includes(query) || genre.includes(query)) ? 'block' : 'none';
+          });
+        });
+      });
+  };
+
+  function goToDetails(movieId) {
+    window.location.href = `/movie-details.html?id=${movieId}`;
+  }
+
+  function addToWishlist(movieId) {
+    fetch('/wishlist/add?movieId=' + movieId, { method: 'POST' })
+      .then(res => {
+        alert(res.ok ? '✅ Added to wishlist!' : '⚠️ Please log in to add to wishlist.');
+      });
+  }
+</script>
+
+</body>
+</html>
